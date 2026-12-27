@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joy & Shahed — Shared Household Tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#172033;font-family:Arial,sans-serif}.wrap{max-width:720px;margin:auto;padding:14px}
+header{text-align:center;padding:10px}h1{font-size:24px;margin:4px}h2{font-size:18px;margin:0 0 12px}.muted{color:#667085;font-size:12px}
+.card{background:#fff;border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 3px 14px #1822300b}
+input,select,button{width:100%;padding:11px;margin:5px 0;border:1px solid #d6dce7;border-radius:10px;font-size:15px;background:#fff;color:#172033}
+button{background:#1769e0;color:white;border:0;font-weight:700;cursor:pointer}.secondary{background:#eaf0fa;color:#174078}.danger{background:#d83b43;width:auto;padding:7px 9px}.small{width:auto;padding:7px 9px;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#edf4ff;border-radius:11px;padding:11px;font-size:12px;color:#46546a}.stat b{display:block;font-size:19px;color:#172033;margin-top:5px;overflow-wrap:anywhere}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav button{font-size:12px;padding:10px 3px}.nav button.active{background:#0e3f91}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #edf0f4;padding:9px 0}.row:last-child{border:0}.info{min-width:0;flex:1;overflow-wrap:anywhere}.actions{display:flex;gap:4px;align-items:center}.hidden{display:none!important}.msg{font-size:13px;white-space:pre-wrap;color:#b42318;margin-top:5px}.good{color:#087443}
+.bar{height:10px;background:#e7edf6;border-radius:8px;overflow:hidden;margin:5px 0 12px}.bar span{display:block;height:100%;background:#2876df}.itemcheck{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eee}.itemcheck input{width:auto;margin:0}
+@media print{.no-print,#pinScreen{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd}.tab{display:block!important}}
+</style></head>
+<body><div class="wrap">
+<header><h1>🧾 Joy & Shahed</h1><div class="muted">বাজার ও বাসার খরচের হিসাব</div></header>
+<section id="pinScreen" class="card"><h2>৪ ডিজিট PIN দিন</h2><input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN"><button id="pinButton">প্রবেশ করুন</button><div id="pinError" class="msg"></div></section>
+<main id="app" class="hidden">
+<div class="card no-print">
+<div class="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button class="secondary" data-tab="expenses">খরচ যোগ</button><button class="secondary" data-tab="payments">টাকা জমা</button>
+<button class="secondary" data-tab="balance">পাওনা-দেনা</button><button class="secondary" data-tab="shopping">বাজার লিস্ট</button><button class="secondary" data-tab="reports">রিপোর্ট</button>
+</div></div>
+
+<section id="dashboard" class="tab">
+<div class="card"><h2>Dashboard</h2><input id="dashMonth" type="month"><div class="grid">
+<div class="stat">মোট খরচ<b id="dExpense">৳0</b></div><div class="stat">মোট জমা<b id="dPaid">৳0</b></div>
+<div class="stat">Joy খরচ করেছে<b id="dJoySpent">৳0</b></div><div class="stat">Shahed খরচ করেছে<b id="dShahedSpent">৳0</b></div>
+<div class="stat">Joy জমা দিয়েছে<b id="dJoyPaid">৳0</b></div><div class="stat">Shahed জমা দিয়েছে<b id="dShahedPaid">৳0</b></div>
+</div><p id="budgetAlert" class="msg"></p></div>
+<div class="card"><h2>মাসিক বাজেট</h2><input id="budgetInput" type="number" min="0" placeholder="মাসিক বাজেট (টাকা)"><button id="saveBudget">বাজেট সেভ</button><div id="budgetStatus" class="muted"></div></div>
+<div class="card"><h2>সর্বশেষ খরচ</h2><div id="recent" class="muted"></div></div>
+</section>
+
+<section id="expenses" class="tab hidden">
+<div class="card"><h2>নতুন খরচ যোগ</h2><input id="item" placeholder="খরচের বিবরণ">
+<input id="amount" type="number" min="0" step="0.01" placeholder="টাকার পরিমাণ">
+<select id="category">
+<option>বাজার</option><option>চাল-ডাল</option><option>মাছ-মাংস</option><option>সবজি</option><option>দুধ-ডিম</option><option>মসলা</option>
+<option>যাতায়াত - রিকশা</option><option>যাতায়াত - বাস</option><option>যাতায়াত - অন্যান্য</option>
+<option>Medicine / ওষুধ</option><option>বাড়ি ভাড়া</option><option>WiFi ভাড়া</option><option>বিদ্যুৎ বিল</option><option>গ্যাস/পানি বিল</option><option>অন্যান্য</option>
+</select>
+<input id="date" type="date"><select id="person"><option>Joy</option><option>Shahed</option></select>
+<button id="saveExpense">খরচ যোগ করুন</button><div id="expenseMsg" class="msg"></div></div>
+<div class="card"><h2>খরচ খুঁজুন</h2><input id="searchExpense" placeholder="নাম বা ক্যাটাগরি দিয়ে খুঁজুন"><div class="grid"><input id="fromDate" type="date" aria-label="শুরুর তারিখ"><input id="toDate" type="date" aria-label="শেষ তারিখ"></div><button class="secondary" id="clearFilter">ফিল্টার মুছুন</button><div id="expenseList"></div></div>
+</section>
+
+<section id="payments" class="tab hidden">
+<div class="card"><h2>কে কত টাকা জমা দিয়েছে</h2><input id="payAmount" type="number" min="0" step="0.01" placeholder="টাকার পরিমাণ"><input id="payDate" type="date"><select id="payPerson"><option>Joy</option><option>Shahed</option></select><input id="payNote" placeholder="নোট (ঐচ্ছিক)"><button id="savePayment">জমা যোগ করুন</button><div id="payMsg" class="msg"></div></div>
+<div class="card"><h2>জমার তালিকা</h2><div id="paymentList"></div></div>
+</section>
+
+<section id="balance" class="tab hidden">
+<div class="card"><h2>৫০/৫০ ভাগে পাওনা-দেনা</h2><input id="balanceMonth" type="month"><div class="grid">
+<div class="stat">প্রত্যেকের খরচের অংশ<b id="eachShare">৳0</b></div><div class="stat">মোট জমা<b id="allPaid">৳0</b></div>
+<div class="stat">Joy-এর ব্যালেন্স<b id="joyBal">৳0</b></div><div class="stat">Shahed-এর ব্যালেন্স<b id="shahedBal">৳0</b></div>
+</div><p id="settlement" class="muted"></p><p class="muted">হিসাব: প্রত্যেকের মোট জমা − মোট খরচের অর্ধেক। পজিটিভ = পাবে, নেগেটিভ = দিতে হবে।</p></div>
+</section>
+
+<section id="shopping" class="tab hidden">
+<div class="card"><h2>🛒 বাজারের লিস্ট</h2><input id="shopItem" placeholder="যা কিনতে হবে"><button id="addShop">লিস্টে যোগ করুন</button><div id="shopList"></div></div>
+</section>
+
+<section id="reports" class="tab hidden">
+<div class="card"><h2>দৈনিক / মাসিক রিপোর্ট</h2><input id="reportMonth" type="month"><div class="grid"><div class="stat">মাসের খরচ<b id="rTotal">৳0</b></div><div class="stat">মাসের জমা<b id="rPaid">৳0</b></div></div>
+<h2 style="margin-top:14px">ক্যাটাগরি অনুযায়ী খরচ</h2><div id="categoryChart"></div><h2>দিন অনুযায়ী খরচ</h2><div id="dailyReport"></div>
+<button id="csvButton" class="secondary">Excel / CSV ডাউনলোড</button><button id="pdfButton" class="secondary">PDF / Print</button></div>
+</section>
+<div class="card no-print"><button id="logout" class="secondary">PIN স্ক্রিনে ফিরে যান</button><div id="globalMsg" class="msg"></div></div>
+</main></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import{getFirestore,collection,addDoc,deleteDoc,doc,updateDoc,onSnapshot,query,orderBy,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBrPq9KmOLU9yyR2HoBWattdJWYYX7UYEw",authDomain:"joy-shahed-bazaar.firebaseapp.com",projectId:"joy-shahed-bazaar",storageBucket:"joy-shahed-bazaar.firebasestorage.app",messagingSenderId:"545721871090",appId:"1:545721871090:web:fb39dc6fca5b3bcb71fe6b"};
+const PIN="1234",$=id=>document.getElementById(id),fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
+let expenses=[],payments=[],shopping=[],stops=[];
+const now=new Date(),monthNow=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`,today=`${monthNow}-${String(now.getDate()).padStart(2,"0")}`;
+["date","payDate"].forEach(id=>$(id).value=today);["dashMonth","balanceMonth","reportMonth"].forEach(id=>$(id).value=monthNow);
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2}),sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0),byMonth=(a,m)=>a.filter(x=>(x.date||"").startsWith(m));
+function msg(id,t,good=false){$(id).textContent=t;$(id).className="msg"+(good?" good":"");}
+$("pinButton").onclick=async()=>{if($("pinInput").value!==PIN){msg("pinError","PIN সঠিক নয়");return}msg("pinError","সংযোগ হচ্ছে...");try{await signInAnonymously(auth);$("pinScreen").classList.add("hidden");$("app").classList.remove("hidden");startSync()}catch(e){msg("pinError",e.message)}};
+$("pinInput").onkeydown=e=>{if(e.key==="Enter")$("pinButton").click()};
+function startSync(){
+ const defs=[["expenses","expenses", "date"],["payments","payments","date"],["shopping","shopping","createdAt"]];
+ defs.forEach(([coll,key,sort])=>{const stop=onSnapshot(collection(db,coll),s=>{const a=s.docs.map(d=>({id:d.id,...d.data()}));if(key==="expenses")expenses=a.sort((x,y)=>(y.date||"").localeCompare(x.date||""));if(key==="payments")payments=a.sort((x,y)=>(y.date||"").localeCompare(x.date||""));if(key==="shopping")shopping=a;renderAll()},e=>msg("globalMsg",e.message));stops.push(stop)});
+}
+function appendRow(parent,title,detail,id,coll,editable=false){
+ const row=document.createElement("div");row.className="row";const info=document.createElement("div");info.className="info";
+ const b=document.createElement("b");b.textContent=title;const small=document.createElement("div");small.className="muted";small.textContent=detail;info.append(b,small);
+ const actions=document.createElement("div");actions.className="actions";
+ if(editable){const edit=document.createElement("button");edit.className="secondary small";edit.textContent="Edit";edit.onclick=async()=>{const val=prompt("নতুন টাকার পরিমাণ",title.match(/[0-9,.]+/)?.[0]||"");if(val===null)return;const n=Number(val.replace(/,/g,""));if(!Number.isFinite(n)||n<=0){alert("সঠিক টাকা দিন");return}try{await updateDoc(doc(db,coll,id),{amount:n})}catch(e){alert(e.message)}};actions.append(edit)}
+ const del=document.createElement("button");del.className="danger";del.textContent="মুছুন";del.onclick=async()=>{if(confirm("মুছে ফেলবেন?"))try{await deleteDoc(doc(db,coll,id))}catch(e){alert(e.message)}};actions.append(del);row.append(info,actions);$(parent).append(row);
+}
+function renderAll(){renderDash();renderExpenses();renderPayments();renderBalance();renderReports();renderShopping()}
+function renderDash(){const m=$("dashMonth").value,ex=byMonth(expenses,m),pa=byMonth(payments,m),total=sum(ex),budget=Number(localStorage.getItem("budget_"+m)||0);
+$("dExpense").textContent=money(total);$("dPaid").textContent=money(sum(pa));$("dJoySpent").textContent=money(sum(ex.filter(x=>x.person==="Joy")));$("dShahedSpent").textContent=money(sum(ex.filter(x=>x.person==="Shahed")));$("dJoyPaid").textContent=money(sum(pa.filter(x=>x.person==="Joy")));$("dShahedPaid").textContent=money(sum(pa.filter(x=>x.person==="Shahed")));
+$("budgetInput").value=budget||"";$("budgetStatus").textContent=budget?`বাজেট ${money(budget)} • খরচ ${money(total)} • বাকি ${money(budget-total)}`:"এখনো বাজেট সেট করা হয়নি";
+msg("budgetAlert",budget&&total>=budget?"⚠️ মাসিক বাজেট শেষ বা অতিক্রম করেছে!":budget&&total>=budget*.8?"বাজেটের ৮০% খরচ হয়ে গেছে।":"",false);
+$("recent").innerHTML="";ex.slice(0,5).forEach(x=>appendRow("recent",`${x.item} — ${money(x.amount)}`,`${x.date} • ${x.person} • ${x.category}`,x.id,"expenses"));if(!ex.length)$("recent").textContent="এখনো খরচ নেই"}
+function renderExpenses(){const q=$("searchExpense").value.toLowerCase(),from=$("fromDate").value,to=$("toDate").value,box=$("expenseList");box.innerHTML="";let a=expenses.filter(x=>(!q||`${x.item} ${x.category} ${x.person}`.toLowerCase().includes(q))&&(!from||x.date>=from)&&(!to||x.date<=to));a.forEach(x=>appendRow(`${x.item} — ${money(x.amount)}`,`${x.date} • ${x.person} • ${x.category}`,x.id,"expenses",true));if(!a.length)box.textContent="কোনো খরচ পাওয়া যায়নি"}
+function renderPayments(){const box=$("paymentList");box.innerHTML="";payments.forEach(x=>appendRow(`${x.person} জমা — ${money(x.amount)}`,`${x.date} • ${x.note||"নোট নেই"}`,x.id,"payments",true));if(!payments.length)box.textContent="জমার তথ্য নেই"}
+function renderBalance(){const m=$("balanceMonth").value,ex=byMonth(expenses,m),pa=byMonth(payments,m),share=sum(ex)/2,j=sum(pa.filter(x=>x.person==="Joy"))-share,s=sum(pa.filter(x=>x.person==="Shahed"))-share;$("eachShare").textContent=money(share);$("allPaid").textContent=money(sum(pa));$("joyBal").textContent=money(j);$("shahedBal").textContent=money(s);$("settlement").textContent=j>0.01?`Shahed, Joy-কে ${money(j)} দেবে।`:j<-.01?`Joy, Shahed-কে ${money(-j)} দেবে।`:"দুজনের হিসাব সমান।"}
+function renderReports(){const m=$("reportMonth").value,ex=byMonth(expenses,m),pa=byMonth(payments,m);$("rTotal").textContent=money(sum(ex));$("rPaid").textContent=money(sum(pa));const cats={};ex.forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount));const max=Math.max(1,...Object.values(cats));const c=$("categoryChart");c.innerHTML="";Object.entries(cats).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{const p=document.createElement("div");p.textContent=`${k} — ${money(v)}`;const bar=document.createElement("div");bar.className="bar";const span=document.createElement("span");span.style.width=(v/max*100)+"%";bar.append(span);c.append(p,bar)});if(!Object.keys(cats).length)c.textContent="তথ্য নেই";
+const days={};ex.forEach(x=>days[x.date]=(days[x.date]||0)+Number(x.amount));const d=$("dailyReport");d.innerHTML="";Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([k,v])=>{const p=document.createElement("p");p.textContent=`${k}: ${money(v)}`;d.append(p)});if(!Object.keys(days).length)d.textContent="তথ্য নেই"}
+function renderShopping(){const box=$("shopList");box.innerHTML="";shopping.forEach(x=>{const label=document.createElement("label");label.className="itemcheck";const check=document.createElement("input");check.type="checkbox";check.checked=!!x.done;check.onchange=()=>updateDoc(doc(db,"shopping",x.id),{done:check.checked});const span=document.createElement("span");span.textContent=x.name;span.style.textDecoration=x.done?"line-through":"none";const del=document.createElement("button");del.className="danger small";del.textContent="মুছুন";del.onclick=()=>deleteDoc(doc(db,"shopping",x.id));label.append(check,span,del);box.append(label)});if(!shopping.length)box.textContent="বাজারের লিস্ট খালি"}
+$("saveExpense").onclick=async()=>{const item=$("item").value.trim(),amount=Number($("amount").value),date=$("date").value;if(!item||!amount||amount<=0||!date){msg("expenseMsg","বিবরণ, সঠিক টাকা ও তারিখ দিন");return}try{await addDoc(collection(db,"expenses"),{item,amount,date,person:$("person").value,category:$("category").value,createdAt:serverTimestamp()});$("item").value="";$("amount").value="";msg("expenseMsg","খরচ যোগ হয়েছে",true)}catch(e){msg("expenseMsg",e.message)}};
+$("savePayment").onclick=async()=>{const amount=Number($("payAmount").value),date=$("payDate").value;if(!amount||amount<=0||!date){msg("payMsg","সঠিক টাকা ও তারিখ দিন");return}try{await addDoc(collection(db,"payments"),{amount,date,person:$("payPerson").value,note:$("payNote").value.trim(),createdAt:serverTimestamp()});$("payAmount").value="";$("payNote").value="";msg("payMsg","জমা যোগ হয়েছে",true)}catch(e){msg("payMsg",e.message)}};
+$("saveBudget").onclick=()=>{const m=$("dashMonth").value,b=Number($("budgetInput").value);if(!m||b<0){return}localStorage.setItem("budget_"+m,String(b));renderDash()};
+$("addShop").onclick=async()=>{const name=$("shopItem").value.trim();if(!name)return;try{await addDoc(collection(db,"shopping"),{name,done:false,createdAt:serverTimestamp()});$("shopItem").value=""}catch(e){msg("globalMsg",e.message)}};
+$("csvButton").onclick=()=>{const rows=[["Date","Item","Category","Person","Amount"],...expenses.map(x=>[x.date,x.item,x.category,x.person,x.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="joy-shahed-expenses.csv";a.click();URL.revokeObjectURL(url)};
+$("pdfButton").onclick=()=>window.print();
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.toggle("active",x===b);x.classList.toggle("secondary",x!==b)})});
+["dashMonth","balanceMonth","reportMonth"].forEach(id=>$(id).onchange=renderAll);
+$("searchExpense").oninput=renderExpenses;["fromDate","toDate"].forEach(id=>$(id).onchange=renderExpenses);
+$("clearFilter").onclick=()=>{$("searchExpense").value="";$("fromDate").value="";$("toDate").value="";renderExpenses()};
+$("logout").onclick=()=>{stops.forEach(f=>f());stops=[];$("app").classList.add("hidden");$("pinScreen").classList.remove("hidden");$("pinInput").value=""};
+</script></body></html>
